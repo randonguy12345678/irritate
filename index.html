@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171a18">
-  <title>project-7</title>
+  <title>Project-7</title>
   <style>
     :root {
       color-scheme: light;
@@ -66,8 +66,6 @@
 
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; margin-top: 12px; }
     .panel { border: 1px solid rgba(226, 228, 218, .9); border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
-    .quiz-column { min-width: 0; }
-    .made-by { margin: 0 0 9px 4px; color: #79a95a; font-size: 14px; font-weight: 650; letter-spacing: .025em; text-align: right; }
     .quiz-panel { min-height: 610px; padding: 36px 42px 32px; }
     .side-panel { padding: 27px; }
     .question-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -105,16 +103,13 @@
     .explanation-save-button:disabled { cursor: wait; opacity: .55; }
     .explanation-save-status { color: #547a2e; font-size: 12px; font-weight: 650; }
     .quiz-actions { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
-    .restart-button {
-      display: inline-flex; min-height: 38px; align-items: center; justify-content: center;
-      padding: 0 13px; border: 0; border-radius: 10px; background: #c7443e; color: #fff;
-      cursor: pointer; font-size: 12px; font-weight: 750; white-space: nowrap;
-      transition: background .15s ease, transform .15s ease;
-    }
-    .restart-button:hover { background: #a9322d; transform: translateY(-1px); }
-    .restart-button:focus-visible { outline: 3px solid rgba(199, 68, 62, .28); outline-offset: 2px; }
     .text-button { padding: 11px 0; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; font-weight: 680; }
     .text-button:hover { color: var(--ink); }
+    .show-answer-button { min-height: 42px; padding: 0 14px; border: 1px solid #718d58; border-radius: 11px; background: #303d29; color: #d0eab5; cursor: pointer; font-size: 13px; font-weight: 750; white-space: nowrap; }
+    .show-answer-button:hover:not(:disabled) { background: #3b4b32; }
+    .show-answer-button:disabled { display: none; }
+    .start-over-button { width: 100%; min-height: 38px; margin-top: 12px; padding: 0 12px; border: 1px solid #70443f; border-radius: 10px; background: #382725; color: #ffb0a7; cursor: pointer; font-size: 13px; font-weight: 700; }
+    .start-over-button:hover { background: #462d2a; }
     .primary-button {
       display: inline-flex; min-height: 52px; align-items: center; justify-content: center; gap: 9px;
       padding: 0 20px; border: 0; border-radius: 13px; background: var(--ink); color: #fff;
@@ -245,6 +240,11 @@
     .primary-button { background: #a3d66a; color: #26331d; }
     .primary-button:hover:not(:disabled) { background: #b4e17f; }
     .text-button:hover { color: var(--ink); }
+    .show-answer-button { min-height: 42px; padding: 0 14px; border: 1px solid #718d58; border-radius: 11px; background: #303d29; color: #d0eab5; cursor: pointer; font-size: 13px; font-weight: 750; white-space: nowrap; }
+    .show-answer-button:hover:not(:disabled) { background: #3b4b32; }
+    .show-answer-button:disabled { display: none; }
+    .start-over-button { width: 100%; min-height: 38px; margin-top: 12px; padding: 0 12px; border: 1px solid #70443f; border-radius: 10px; background: #382725; color: #ffb0a7; cursor: pointer; font-size: 13px; font-weight: 700; }
+    .start-over-button:hover { background: #462d2a; }
     .upload-zone { border-color: var(--line); background: var(--card); }
     .upload-zone:hover, .upload-zone.dragover { border-color: var(--line); background: var(--card); }
     .upload-icon { background: #292f2b; color: var(--muted); }
@@ -283,9 +283,7 @@
     </header>
 
     <div class="layout">
-      <div class="quiz-column">
-        <div class="made-by">Made by Sugam</div>
-        <section class="panel quiz-panel" aria-label="Quiz">
+      <section class="panel quiz-panel" aria-label="Quiz">
         <div class="quiz-content" id="quizContent">
           <div class="question-top">
             <span class="counter" id="counter">Question 1 of 5</span>
@@ -303,7 +301,7 @@
           <div class="answers" id="answers" role="group" aria-label="Answer choices"></div>
           <div class="quiz-actions">
             <button class="primary-button" id="previousButton" type="button" disabled>Previous</button>
-            <button class="restart-button" id="restartButton" type="button" title="Start again from question 1">Start over</button>
+            <button class="show-answer-button" id="showAnswerButton" type="button">Show answer</button>
             <button class="primary-button" id="actionButton" type="button" disabled hidden>
               Next question
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -323,8 +321,7 @@
           <p id="completionCopy"></p>
           <button class="primary-button" id="playAgainButton" type="button">Play again</button>
         </div>
-        </section>
-      </div>
+      </section>
 
       <aside class="panel side-panel" aria-label="Quiz controls">
         
@@ -336,6 +333,7 @@
             <select id="categorySelect" aria-label="Filter by category"><option value="all">All categories</option></select>
             <span class="select-arrow" aria-hidden="true">⌄</span>
           </div>
+          <button class="start-over-button" id="startOverButton" type="button">Start over</button>
         </div>
 
         <div class="score-card" id="scoreCard" hidden>
@@ -352,8 +350,11 @@
 
   <script>
     const sampleQuestions = [
-      { category: "Nature", question: "LOADING", options: [".", "., ".", "."], correct: 1, explanation: "." },
-      { category: "Nature", question: "LOADING", options: [".", "., ".", "."], correct: 1, explanation: "." }
+      { category: "Nature", question: "Which part of a plant takes in most of the water from the soil?", options: ["The leaves", "The roots", "The stem", "The flower"], correct: 1, explanation: "Roots absorb water and minerals from the soil and carry them to the rest of the plant." },
+      { category: "Space", question: "Which planet is known for its striking rings?", options: ["Mars", "Venus", "Saturn", "Mercury"], correct: 2, explanation: "Saturn's rings are made mostly of ice and rock, ranging from tiny grains to large chunks." },
+      { category: "Everyday science", question: "At sea level, what is the boiling point of pure water?", options: ["50°C", "100°C", "150°C", "200°C"], correct: 1, explanation: "At standard atmospheric pressure, pure water boils at 100°C (212°F)." },
+      { category: "Nature", question: "What do bees collect from flowers to make honey?", options: ["Nectar", "Sap", "Dew", "Pollen only"], correct: 0, explanation: "Honey bees turn flower nectar into honey. Pollen is an important source of protein for the colony." },
+      { category: "Geography", question: "Which is the largest ocean on Earth?", options: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"], correct: 3, explanation: "The Pacific Ocean covers more area than all of Earth's land combined." }
     ];
 
     const columnAliases = {
@@ -1007,12 +1008,10 @@
       const savedAnswer = currentAnswers.get(questionBookmarkKey(item));
       selectedIndex = savedAnswer ? Number(savedAnswer.selectedIndex) : null;
       answered = Boolean(savedAnswer);
-      // The question bank is view-only everywhere, including localhost.
-      deleteQuestionButton.hidden = true;
+      deleteQuestionButton.hidden = !(bundledQuizLoaded && currentFileName === "Allinonefinal.csv");
       explanationEditor.value = item.explanation || "";
-      explanationEditor.readOnly = true;
-      explanationEditor.disabled = false;
-      saveExplanationButton.hidden = true;
+      explanationEditor.disabled = !(bundledQuizLoaded && currentFileName === "Allinonefinal.csv");
+      saveExplanationButton.hidden = explanationEditor.disabled;
       byId("explanationSaveStatus").textContent = "";
       updateQuestionCounter();
       byId("categoryTag").textContent = formatCategory(item.category || "General");
@@ -1022,6 +1021,7 @@
       previousButton.disabled = currentIndex === 0;
       actionButton.disabled = !answered;
       actionButton.hidden = !answered;
+      byId("showAnswerButton").disabled = answered;
       actionButton.innerHTML = currentIndex === visibleQuestions.length - 1
         ? 'See my score <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         : 'Next question <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1052,8 +1052,7 @@
 
     async function saveCurrentExplanation() {
       const item = visibleQuestions[currentIndex];
-      if (!item) return;
-      return; // Question explanations are view-only.
+      if (!item || !bundledQuizLoaded || currentFileName !== "Allinonefinal.csv") return;
       const rowNumber = Number(JSON.parse(item.id)[1]);
       if (!Number.isInteger(rowNumber) || rowNumber < 1) {
         showStatus("Could not identify this question's row in Allinonefinal.csv.", "error");
@@ -1082,8 +1081,7 @@
 
     async function deleteCurrentQuestion() {
       const item = visibleQuestions[currentIndex];
-      if (!item) return;
-      return; // The shared question bank is view-only.
+      if (!item || currentFileName !== "Allinonefinal.csv") return;
       const rowNumber = Number(JSON.parse(item.id)[1]);
       if (!Number.isInteger(rowNumber) || rowNumber < 1) {
         showStatus("Could not identify this question's row in Allinonefinal.csv.", "error");
@@ -1168,6 +1166,7 @@
       if (item.explanation || bundledQuizLoaded) byId("explanation").classList.add("visible");
       actionButton.disabled = false;
       actionButton.hidden = false;
+      byId("showAnswerButton").disabled = true;
       actionButton.innerHTML = currentIndex === visibleQuestions.length - 1
         ? 'See my score <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         : 'Next question <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1176,6 +1175,23 @@
       updateScore();
       updateQuestionCounter();
       updateBookmarkControls();
+    }
+
+    function revealAnswer() {
+      if (answered) return;
+      answered = true;
+      const item = visibleQuestions[currentIndex];
+      [...answersElement.children].forEach((button, index) => {
+        button.disabled = true;
+        if (index === item.correct) button.classList.add("correct");
+      });
+      if (item.explanation || bundledQuizLoaded) byId("explanation").classList.add("visible");
+      byId("showAnswerButton").disabled = true;
+      actionButton.disabled = false;
+      actionButton.hidden = false;
+      actionButton.innerHTML = currentIndex === visibleQuestions.length - 1
+        ? 'See my score <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : 'Next question <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     }
 
     function nextQuestion() {
@@ -1225,9 +1241,7 @@
       const resumeNote = resumed ? ` Continuing from question ${currentIndex + 1}.` : "";
       try {
         await saveQuizLocally(imported, fileName);
-        // Keep successful quiz loading silent; do not show the question-count status.
-        byId("fileStatus").textContent = "";
-        byId("fileStatus").className = "status";
+        showStatus(`Loaded and saved ${imported.length.toLocaleString()} questions from ${fileName}.${resumeNote}`, "success");
       } catch (storageError) {
         const reason = storageError instanceof Error ? storageError.message : "local browser storage is unavailable";
         showStatus(`Loaded ${imported.length.toLocaleString()} questions, but could not save them for next time: ${reason}`, "error");
@@ -1244,18 +1258,16 @@
         const imported = parseQuestionRows(rows, true);
         await installQuiz(imported, "Allinonefinal.csv", true, true);
       } catch (error) {
-        // Keep technical loading errors out of the quiz interface.
-        // The underlying issue is still recorded in the browser console.
-        console.error("Could not load the bundled quiz data:", error);
-        byId("fileStatus").textContent = "";
-        byId("fileStatus").className = "status";
+        const reason = error instanceof Error ? error.message : "unknown loading error";
+        showStatus(`Could not load the bundled quiz data: ${reason}`, "error");
       }
     }
 
     actionButton.addEventListener("click", nextQuestion);
+    byId("showAnswerButton").addEventListener("click", revealAnswer);
+    byId("startOverButton").addEventListener("click", restartQuiz);
     previousButton.addEventListener("click", previousQuestion);
     byId("playAgainButton").addEventListener("click", restartQuiz);
-    byId("restartButton").addEventListener("click", restartQuiz);
     byId("categorySelect").addEventListener("change", () => refreshVisibleQuestions(true));
     bookmarkButton.addEventListener("click", toggleCurrentBookmark);
     deleteQuestionButton.addEventListener("click", deleteCurrentQuestion);
