@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171a18">
+  <title>Loksewa GK</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202820;
+      --muted: #73796f;
+      --paper: #f5f4ef;
+      --card: #fffefa;
+      --line: #e8e8df;
+      --green: #c9ef7b;
+      --green-dark: #365624;
+      --red: #b94d42;
+      --shadow: 0 18px 55px rgba(37, 46, 34, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html { overflow-y: scroll; scrollbar-gutter: stable; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 87% 2%, rgba(201, 239, 123, .19), transparent 30rem),
+        var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, select, input { font: inherit; }
+    button { color: inherit; }
+    .shell { max-width: 1320px; margin: 0 auto; padding: 16px 36px 48px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 18px; font-weight: 780; letter-spacing: -.04em; }
+    .brand-mark {
+      display: grid; width: 40px; height: 40px; place-items: center;
+      border-radius: 13px; background: var(--green); color: var(--green-dark);
+    }
+    .brand-mark svg { width: 21px; height: 21px; }
+    .topbar-right { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+    .top-note { color: var(--muted); font-size: 14px; }
+    .review-button, .bookmark-button {
+      display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 9px;
+      padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: #fffefa;
+      color: var(--ink); cursor: pointer; font-size: 14px; font-weight: 720; white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease;
+    }
+    .review-button:hover:not(:disabled), .bookmark-button:hover { transform: translateY(-1px); border-color: #b8ca9e; background: #f7faef; }
+    .review-button:disabled { cursor: not-allowed; opacity: .48; }
+    .review-button svg, .bookmark-button svg { width: 18px; height: 18px; flex: 0 0 18px; }
+    .bookmark-button { min-height: 40px; padding: 0 12px; font-size: 13px; }
+    .bookmark-button[aria-pressed="true"] { border-color: #b8ce8e; background: #f2f8e6; color: #355322; }
+    .delete-question-button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 1px solid #edd2ce; border-radius: 12px; background: #fffafa; color: #9b4037; cursor: pointer; font-size: 13px; font-weight: 720; white-space: nowrap; }
+    .delete-question-button:hover:not(:disabled) { border-color: #d99d96; background: #fff2f0; }
+    .delete-question-button:disabled { cursor: wait; opacity: .6; }
+
+    .intro { padding: 48px 0 34px; }
+    .eyebrow { color: #64734e; font-size: 13px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    h1 { margin: 11px 0 9px; font-size: clamp(40px, 4vw, 56px); line-height: 1.06; letter-spacing: -.065em; }
+    .intro p { max-width: 700px; margin: 0; color: var(--muted); font-size: 18px; line-height: 1.65; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; margin-top: 12px; }
+    .panel { border: 1px solid rgba(226, 228, 218, .9); border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+    .quiz-column { min-width: 0; }
+    .made-by { margin: 0 0 9px 4px; color: #79a95a; font-size: 14px; font-weight: 650; letter-spacing: .025em; text-align: right; }
+    .quiz-panel { min-height: 610px; padding: 36px 42px 32px; }
+    .side-panel { padding: 27px; }
+    .question-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .counter { color: var(--muted); font-size: 15px; font-weight: 650; white-space: nowrap; }
+    .question-tools { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .category-tag { max-width: clamp(110px, 18vw, 220px); overflow: hidden; padding: 9px 13px; border-radius: 99px; background: #f2f5e9; color: #52653e; font-size: 13px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .progress-track { height: 6px; margin: 20px 0 34px; overflow: hidden; border-radius: 10px; background: #eff0e9; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: #a7d95b; transition: width .25s ease; }
+    .question { min-height: 90px; margin: 0 0 28px; font-size: clamp(30px, 2.7vw, 40px); font-weight: 720; line-height: 1.3; letter-spacing: -.04em; }
+    .answers { display: grid; gap: 13px; }
+    .answer {
+      display: flex; width: 100%; min-height: 70px; align-items: center; gap: 16px;
+      padding: 16px 19px; border: 1px solid var(--line); border-radius: 15px; background: #fff;
+      color: #202820; -webkit-text-fill-color: #202820;
+      cursor: pointer; text-align: left; font-size: 20px; font-weight: 800; line-height: 1.5;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+    .answer:hover:not(:disabled) { transform: translateY(-1px); border-color: #b8ca9e; background: #fbfcf7; }
+    .answer:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid rgba(130, 173, 75, .38); outline-offset: 2px; }
+    .answer:disabled { cursor: default; }
+    .answer-key { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 10px; background: #f1f2ed; color: #687064; font-size: 14px; font-weight: 800; }
+    .answer.selected { border-color: #75994f; background: #f6faee; }
+    .answer.selected .answer-key { background: var(--green); color: var(--green-dark); }
+    .answer.correct { border-color: #a6cd72; background: #f5faec; }
+    .answer.correct .answer-key { background: #d7edb5; color: #355322; }
+    .answer.incorrect { border-color: #e7b6af; background: #fff7f5; }
+    .answer.incorrect .answer-key { background: #f8dfdb; color: #923d34; }
+    .explanation { display: none; margin-top: 10px; padding: 15px 17px; border-radius: 13px; background: #f6f6f0; color: #596052; font-size: 15px; font-weight: 800; line-height: 1.65; }
+    .explanation.visible { display: block; }
+    .explanation-label { display: block; margin-bottom: 8px; color: #596052; font-size: 13px; font-weight: 750; }
+    .explanation-editor { display: block; width: 100%; min-height: 108px; resize: vertical; padding: 11px 12px; border: 1px solid #e0e2d7; border-radius: 10px; background: #fffefa; color: var(--ink); font: inherit; font-size: 20px; font-weight: 500; line-height: 1.6; }
+    .explanation-editor:disabled { opacity: .75; }
+    .explanation-save-row { display: flex; align-items: center; gap: 12px; margin-top: 9px; }
+    .explanation-save-button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--ink); color: #fff; cursor: pointer; font-size: 13px; font-weight: 700; }
+    .explanation-save-button:disabled { cursor: wait; opacity: .55; }
+    .explanation-save-status { color: #547a2e; font-size: 12px; font-weight: 650; }
+    .quiz-actions { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
+    .restart-button {
+      display: inline-flex; min-height: 38px; align-items: center; justify-content: center;
+      padding: 0 13px; border: 0; border-radius: 10px; background: #c7443e; color: #fff;
+      cursor: pointer; font-size: 12px; font-weight: 750; white-space: nowrap;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .restart-button:hover { background: #a9322d; transform: translateY(-1px); }
+    .restart-button:focus-visible { outline: 3px solid rgba(199, 68, 62, .28); outline-offset: 2px; }
+    .text-button { padding: 11px 0; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; font-weight: 680; }
+    .text-button:hover { color: var(--ink); }
+    .primary-button {
+      display: inline-flex; min-height: 52px; align-items: center; justify-content: center; gap: 9px;
+      padding: 0 20px; border: 0; border-radius: 13px; background: var(--ink); color: #fff;
+      cursor: pointer; font-size: 15px; font-weight: 720; transition: background .15s ease, transform .15s ease;
+    }
+    .primary-button[hidden] { display: none; }
+    .primary-button:hover:not(:disabled) { transform: translateY(-1px); background: #394137; }
+    .primary-button:disabled { cursor: not-allowed; opacity: .38; }
+    .primary-button svg { width: 18px; height: 18px; }
+
+    .side-heading { margin: 0; color: var(--muted); font-size: 16px; font-weight: 760; letter-spacing: -.02em; }
+    .side-copy { margin: 7px 0 18px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .upload-zone {
+      display: flex; min-height: 150px; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; padding: 18px; border: 1px dashed #c9cdbf; border-radius: 15px; background: #fafbf6;
+      cursor: pointer; text-align: center; transition: border .15s ease, background .15s ease;
+    }
+    .upload-zone:hover, .upload-zone.dragover { border-color: #86a95a; background: #f5f9ec; }
+    .upload-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; background: #eaf3dc; color: #557a34; }
+    .upload-icon svg { width: 17px; height: 17px; }
+    .upload-title { font-size: 14px; font-weight: 750; }
+    .upload-subtitle { color: var(--muted); font-size: 12px; }
+    .file-input { display: none; }
+    .privacy-note { margin: 10px 0 0; color: #83887d; font-size: 12px; line-height: 1.5; }
+    .status { display: none; margin-top: 14px; padding: 12px 13px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
+    .status.visible { display: block; }
+    .status.error { background: #fff1ef; color: #963f35; }
+    .status.success { background: #f0f7e7; color: #4b6c2d; }
+    .settings { margin-top: 21px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .setting-label { display: block; margin: 0 0 9px; color: #4c5349; font-size: 13px; font-weight: 740; }
+    .select-wrap { position: relative; }
+    select {
+      width: 100%; height: 48px; appearance: none; padding: 0 36px 0 13px;
+      border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--ink); font-size: 14px;
+    }
+    .select-arrow { position: absolute; top: 14px; right: 14px; pointer-events: none; color: var(--muted); font-size: 15px; }
+    .score-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 17px 0; border-bottom: 1px solid var(--line); }
+    .score-row:last-child { padding-bottom: 2px; border-bottom: 0; }
+    .score-label { color: var(--muted); font-size: 13px; }
+    .score-value { font-size: 18px; font-weight: 780; letter-spacing: -.04em; }
+    .score-card { margin-top: 23px; padding: 18px; border-radius: 14px; background: #f4f6ed; }
+    .score-card .score-value { font-size: 14px; }
+    .score-caption { margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .format-hint { margin-top: 21px; padding-top: 19px; border-top: 1px solid var(--line); }
+    .format-hint p { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .format-hint code { color: #51594a; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+    .completion { display: none; min-height: 470px; flex-direction: column; align-items: center; justify-content: center; padding: 30px 12px; text-align: center; }
+    .completion.visible { display: flex; }
+    .completion-mark { display: grid; width: 58px; height: 58px; place-items: center; border-radius: 20px; background: var(--green); color: var(--green-dark); font-size: 26px; }
+    .completion h2 { margin: 20px 0 7px; font-size: 34px; letter-spacing: -.05em; }
+    .completion p { max-width: 400px; margin: 0 0 23px; color: var(--muted); font-size: 16px; line-height: 1.6; }
+    .quiz-content.hidden { display: none; }
+    .footer { margin-top: 20px; color: #92978d; font-size: 12px; text-align: center; }
+
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; }
+      .quiz-panel { padding: 28px 25px; }
+      .side-panel { padding: 21px; }
+    }
+    @media (max-width: 650px) {
+      .shell { padding: 20px 16px 30px; }
+      .topbar { align-items: flex-start; flex-wrap: wrap; }
+      .topbar-right { width: 100%; justify-content: space-between; gap: 10px; }
+      .top-note { font-size: 12px; }
+      .review-button { min-height: 40px; font-size: 12px; }
+      .intro { padding: 35px 0 24px; }
+      .intro p { font-size: 16px; }
+      .layout { grid-template-columns: 1fr; }
+      .quiz-panel { min-height: 460px; padding: 24px 18px; }
+      .side-panel { order: -1; }
+      .side-panel .format-hint { display: none; }
+      .side-copy { margin-bottom: 11px; }
+      .upload-zone { min-height: 92px; flex-direction: row; justify-content: flex-start; text-align: left; }
+      .upload-zone-copy { display: grid; gap: 4px; }
+      .privacy-note { display: none; }
+      .completion { min-height: 410px; }
+      .question-top { align-items: flex-start; }
+      .question-top { flex-wrap: wrap; }
+      .counter { width: 100%; }
+      .question-tools { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
+      .category-tag { max-width: min(55vw, 220px); }
+      .bookmark-button { min-height: 38px; }
+      .question { min-height: auto; margin-bottom: 22px; font-size: clamp(26px, 7vw, 34px); }
+      .answer { min-height: 64px; padding: 14px; font-size: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+
+    :root {
+      color-scheme: dark;
+      --ink: #e8ece7;
+      --muted: #a3ada3;
+      --paper: #171a18;
+      --card: #222724;
+      --line: #3b433c;
+      --green: #a3d66a;
+      --green-dark: #27351f;
+      --red: #ee9288;
+      --shadow: 0 18px 55px rgba(0, 0, 0, .3);
+    }
+    body { background: radial-gradient(ellipse at 87% 2%, rgba(137, 181, 91, .08), transparent 30rem), var(--paper); }
+    .panel { border-color: #303832; }
+    .brand-mark { background: #35482b; color: #c4e89e; }
+    .review-button, .bookmark-button { border-color: var(--line); background: #292f2b; color: var(--ink); }
+    .review-button:hover:not(:disabled), .bookmark-button:hover { border-color: #687b5a; background: #303a2e; }
+    .bookmark-button[aria-pressed="true"] { border-color: #718d58; background: #303d29; color: #d0eab5; }
+    .delete-question-button { border-color: #70443f; background: #382725; color: #ffb0a7; }
+    .delete-question-button:hover:not(:disabled) { border-color: #a15e56; background: #462d2a; }
+    .eyebrow { color: #b4cc96; }
+    .category-tag { background: #303a2a; color: #c9e5aa; }
+    .progress-track { background: #353b36; }
+    .progress-fill { background: var(--muted); }
+    .answer { border-color: var(--line); background: #292f2b; color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; }
+    .answer:hover:not(:disabled) { border-color: #687b5a; background: #303832; }
+    .answer-key { background: #383f39; color: #d5ddd4; }
+    .answer.selected { border-color: #91b967; background: #303d2a; }
+    .answer.selected .answer-key { background: #a3d66a; color: #26331d; }
+    .answer.correct { border-color: #78a754; background: #293a26; }
+    .answer.correct .answer-key { background: #526f3e; color: #e2f3d1; }
+    .answer.incorrect { border-color: #a75e56; background: #3c2927; }
+    .answer.incorrect .answer-key { background: #75413b; color: #ffe2de; }
+    .explanation { background: #292f2b; color: #d5ddd4; }
+    .explanation-label { color: #d5ddd4; }
+    .explanation-editor { border-color: #454e46; background: #1d221f; color: var(--ink); }
+    .explanation-save-button { border: 1px solid var(--line); background: #292f2b; color: var(--muted); }
+    .explanation-save-status { color: #b8dc93; }
+    .primary-button { background: #a3d66a; color: #26331d; }
+    .primary-button:hover:not(:disabled) { background: #b4e17f; }
+    .text-button:hover { color: var(--ink); }
+    .upload-zone { border-color: var(--line); background: var(--card); }
+    .upload-zone:hover, .upload-zone.dragover { border-color: var(--line); background: var(--card); }
+    .upload-icon { background: #292f2b; color: var(--muted); }
+    .privacy-note, .footer { color: #929d92; }
+    .status.error { background: #3d2927; color: #ffb4aa; }
+    .status.success { background: var(--card); color: var(--muted); }
+    .setting-label { color: #cbd3ca; }
+    select { border-color: var(--line); background: #292f2b; color: var(--ink); }
+    .score-card { background: var(--card); }
+    .score-value.previous { color: var(--red); }
+    .score-value.current { color: #a3d66a; }
+    .format-hint code { color: #c4cec1; }
+    .format-hint .side-heading, .format-hint .setting-label, .format-hint p, .format-hint code { color: var(--muted); }
+    .completion-mark { background: #a3d66a; color: #26331d; }
+    .answer:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline-color: rgba(163, 214, 106, .5); }
+    select:focus { outline: none; }
+    #actionButton { background: #292f2b; color: var(--muted); }
+    #actionButton:hover:not(:disabled) { background: #303832; }
+    #previousButton { background: #292f2b; color: var(--muted); }
+    #previousButton:hover:not(:disabled) { background: #303832; }
+    #bookmarkButton { color: var(--muted); }
+    #bookmarkButton[aria-pressed="true"] { border-color: var(--line); background: #292f2b; color: var(--muted); }
+    .category-tag { background: #292f2b; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="topbar-right">
+        <div class="top-note" id="datasetNote">A tiny challenge for your brain</div>
+        <button class="review-button" id="reviewBookmarksButton" type="button" disabled aria-pressed="false">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.25 3.75h9.5v13L10 13.5l-4.75 3.25v-13Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span id="reviewBookmarksLabel">Review saved (0)</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="quiz-column">
+        <div class="made-by">Made by Sugam</div>
+        <section class="panel quiz-panel" aria-label="Quiz">
+        <div class="quiz-content" id="quizContent">
+          <div class="question-top">
+            <span class="counter" id="counter">Question 1 of 5</span>
+            <div class="question-tools">
+              <span class="category-tag" id="categoryTag">General knowledge</span>
+              <button class="bookmark-button" id="bookmarkButton" type="button" aria-pressed="false" aria-label="Bookmark this question">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.25 3.75h9.5v13L10 13.5l-4.75 3.25v-13Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                <span id="bookmarkButtonLabel">Bookmark</span>
+              </button>
+              <button class="delete-question-button" id="deleteQuestionButton" type="button" title="Permanently delete this question from Allinonefinal.csv" hidden>Delete question</button>
+            </div>
+          </div>
+          <div class="progress-track" aria-label="Quiz progress"><div class="progress-fill" id="progressFill"></div></div>
+          <h2 class="question" id="questionText"></h2>
+          <div class="answers" id="answers" role="group" aria-label="Answer choices"></div>
+          <div class="quiz-actions">
+            <button class="primary-button" id="previousButton" type="button" disabled>Previous</button>
+            <button class="restart-button" id="restartButton" type="button" title="Start again from question 1">Start over</button>
+            <button class="primary-button" id="actionButton" type="button" disabled hidden>
+              Next question
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="explanation" id="explanation">
+            <textarea class="explanation-editor" id="explanationEditor" disabled></textarea>
+            <div class="explanation-save-row">
+              <button class="explanation-save-button" id="saveExplanationButton" type="button" hidden>Save to CSV</button>
+              <span class="explanation-save-status" id="explanationSaveStatus" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+        <div class="completion" id="completion" aria-live="polite">
+          <div class="completion-mark" aria-hidden="true">✓</div>
+          <h2 id="completionTitle">Nicely done!</h2>
+          <p id="completionCopy"></p>
+          <button class="primary-button" id="playAgainButton" type="button">Play again</button>
+        </div>
+        </section>
+      </div>
+
+      <aside class="panel side-panel" aria-label="Quiz controls">
+        
+        <div class="status" id="fileStatus" role="status" aria-live="polite"></div>
+
+        <div class="settings">
+          <label class="setting-label" for="categorySelect">Category</label>
+          <div class="select-wrap">
+            <select id="categorySelect" aria-label="Filter by category"><option value="all">All categories</option></select>
+            <span class="select-arrow" aria-hidden="true">⌄</span>
+          </div>
+        </div>
+
+        <div class="score-card" id="scoreCard" hidden>
+          <div class="score-row" id="previousScoreRow" hidden style="padding-top:0">
+            <span class="score-value previous" id="previousScoreValue" aria-label="Previous attempt"></span>
+          </div>
+          <div class="score-row" style="padding-top:0;border-bottom:0">
+            <span class="score-value current" id="scoreValue" aria-label="Current attempt">0 / 0</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const sampleQuestions = [
+      { category: "Nature", question: "Which part of a plant takes in most of the water from the soil?", options: ["The leaves", "The roots", "The stem", "The flower"], correct: 1, explanation: "Roots absorb water and minerals from the soil and carry them to the rest of the plant." },
+      { category: "Space", question: "Which planet is known for its striking rings?", options: ["Mars", "Venus", "Saturn", "Mercury"], correct: 2, explanation: "Saturn's rings are made mostly of ice and rock, ranging from tiny grains to large chunks." },
+      { category: "Everyday science", question: "At sea level, what is the boiling point of pure water?", options: ["50°C", "100°C", "150°C", "200°C"], correct: 1, explanation: "At standard atmospheric pressure, pure water boils at 100°C (212°F)." },
+      { category: "Nature", question: "What do bees collect from flowers to make honey?", options: ["Nectar", "Sap", "Dew", "Pollen only"], correct: 0, explanation: "Honey bees turn flower nectar into honey. Pollen is an important source of protein for the colony." },
+      { category: "Geography", question: "Which is the largest ocean on Earth?", options: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"], correct: 3, explanation: "The Pacific Ocean covers more area than all of Earth's land combined." }
+    ];
+
+    const columnAliases = {
+      category: ["category", "topic", "subject"],
+      question: ["question", "prompt"],
+      options: ["options", "choices", "answers"],
+      correct: ["correct answer index", "correct answer", "answer index", "correct index", "correct", "answer"],
+      explanation: ["explanation", "rationale", "why"]
+    };
+    const databaseName = "little-quiz";
+    const databaseVersion = 2;               // bumped from 1 to add the progress store
+    const storeName = "saved-quiz";
+    const progressStoreName = "progress";
+    const bookmarkStorageKey = "little-quiz-bookmarks";
+    const progressStorageKey = "little-quiz-progress";
+    const progressCookieName = "little-quiz-last";
+
+    let questions = sampleQuestions.slice();
+    let visibleQuestions = [];
+    let bookmarkedQuestionKeys = new Set();
+    let reviewingBookmarks = false;
+    let currentIndex = 0;
+    let selectedIndex = null;
+    let answered = false;
+    let currentAnswers = new Map();
+    let score = 0;
+    let previousScore = 0;
+    let previousTotal = 0;
+    let currentFileName = "";
+    let quizReady = false;
+    let bundledQuizLoaded = false;
+    let progressCache = null;
+
+    const byId = (id) => document.getElementById(id);
+    const quizContent = byId("quizContent");
+    const completion = byId("completion");
+    const answersElement = byId("answers");
+    const actionButton = byId("actionButton");
+    const previousButton = byId("previousButton");
+    const bookmarkButton = byId("bookmarkButton");
+    const deleteQuestionButton = byId("deleteQuestionButton");
+    const explanationEditor = byId("explanationEditor");
+    const saveExplanationButton = byId("saveExplanationButton");
+    const reviewBookmarksButton = byId("reviewBookmarksButton");
+
+    /* ---------- Progress saving (resume where you left off) ---------- */
+    /* Progress is written to localStorage, IndexedDB and a long-lived cookie.
+       On load the newest copy wins, so a changed Live Server port or a cleared
+       store in one place doesn't lose your position. */
+
+    function quizSignature() {
+      if (currentFileName === "Allinonefinal.csv") return "bundled:Allinonefinal.csv";
+      return `${currentFileName}|${questions.length}`;
+    }
+
+    function migrateBundledProgressSignature() {
+      if (currentFileName !== "Allinonefinal.csv" || !progressCache) return;
+      if (progressCache.signature.startsWith(`${currentFileName}|`)) {
+        progressCache.signature = quizSignature();
+      }
+    }
+
+    // Each category (and the "saved questions" review mode) keeps its own position
+    function progressKey() {
+      return reviewingBookmarks ? "__saved__" : `cat:${byId("categorySelect").value}`;
+    }
+
+    function readProgressStore() {
+      const s = progressCache;
+      if (s && s.signature === quizSignature() && s.positions && typeof s.positions === "object") return s;
+      return null;
+    }
+
+    function saveProgress(nextIndex) {
+      if (!currentFileName) return; // don't overwrite saved progress while sample questions are showing
+      const store = readProgressStore() || { signature: quizSignature(), positions: {} };
+      const key = progressKey();
+      store.positions[key] = {
+        index: nextIndex,
+        score,
+        total: visibleQuestions.length,
+        previousScore,
+        previousTotal,
+        answers: Object.fromEntries(currentAnswers),
+        questionOrder: reviewingBookmarks ? visibleQuestions.map(questionBookmarkKey) : undefined
+      };
+      store.lastCategory = byId("categorySelect").value;
+      store.lastReviewing = reviewingBookmarks;
+      store.updatedAt = Date.now();
+      progressCache = store;
+
+      // 1) localStorage
+      try { window.localStorage.setItem(progressStorageKey, JSON.stringify(store)); } catch (_) { /* ignore */ }
+      // 2) IndexedDB
+      idbPutProgress(store).catch(() => { /* ignore */ });
+      // 3) Local server storage survives browser restarts and profile cleanup.
+      try {
+        fetch("/api/progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(store),
+          keepalive: true
+        }).catch(() => { /* browser storage remains a fallback */ });
+      } catch (_) { /* ignore */ }
+      // 3) Cookie (shared across ports on the same host; ~400 days max)
+      try {
+        const small = { g: store.signature, k: key, i: nextIndex, s: score, c: store.lastCategory, r: store.lastReviewing, t: store.updatedAt };
+        document.cookie = `${progressCookieName}=${encodeURIComponent(JSON.stringify(small))}; max-age=34560000; path=/; SameSite=Lax`;
+      } catch (_) { /* ignore */ }
+    }
+
+    async function loadProgressStore(expectedSignature = null) {
+      const found = [];
+      try {
+        const raw = window.localStorage.getItem(progressStorageKey);
+        if (raw) found.push(JSON.parse(raw));
+      } catch (_) { /* ignore */ }
+      try {
+        const progressUrl = expectedSignature
+          ? `/api/progress?signature=${encodeURIComponent(expectedSignature)}`
+          : "/api/progress";
+        const response = await fetch(progressUrl, { cache: "no-store" });
+        if (response.ok) {
+          const payload = await response.json();
+          if (payload.store) found.push(payload.store);
+        }
+      } catch (_) { /* local browser storage remains available */ }
+      try {
+        const s = await idbGetProgress();
+        if (s) found.push(s);
+      } catch (_) { /* ignore */ }
+      try {
+        const m = document.cookie.match(new RegExp(`(?:^|; )${progressCookieName}=([^;]*)`));
+        if (m) {
+          const c = JSON.parse(decodeURIComponent(m[1]));
+          found.push({ signature: c.g, positions: { [c.k]: { index: c.i, score: c.s } }, lastCategory: c.c, lastReviewing: c.r, updatedAt: c.t || 0 });
+        }
+      } catch (_) { /* ignore */ }
+      if (expectedSignature === "bundled:Allinonefinal.csv") {
+        found.forEach(store => {
+          if (store && typeof store.signature === "string" && store.signature.startsWith("Allinonefinal.csv|")) {
+            store.signature = expectedSignature;
+          }
+        });
+      }
+      const valid = found.filter(s => s && s.positions && typeof s.positions === "object"
+        && (!expectedSignature || s.signature === expectedSignature));
+      valid.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      const best = valid[0];
+      if (best) {
+        // Fill in positions for other categories from older copies of the same quiz
+        valid.slice(1).forEach(other => {
+          if (other.signature !== best.signature) return;
+          Object.entries(other.positions).forEach(([k, v]) => { if (!best.positions[k]) best.positions[k] = v; });
+        });
+      }
+      progressCache = best || null;
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    }
+
+    // Returns true if a saved position was restored
+    function applySavedProgress() {
+      const store = readProgressStore();
+      if (!store) { refreshVisibleQuestions(false); return false; }
+      reviewingBookmarks = Boolean(store.lastReviewing) && getBookmarkedQuestions().length > 0;
+      const select = byId("categorySelect");
+      select.disabled = reviewingBookmarks;
+      select.value = [...select.options].some(o => o.value === store.lastCategory) ? store.lastCategory : "all";
+      refreshVisibleQuestions(true);
+      return currentIndex > 0;
+    }
+
+    /* ---------- Parsing ---------- */
+
+    function normalizeHeader(value) {
+      return String(value ?? "").trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+    }
+
+    function findColumn(headers, field) {
+      const aliases = columnAliases[field];
+      return headers.findIndex(header => aliases.includes(normalizeHeader(header)));
+    }
+
+    function parseOptions(value) {
+      if (Array.isArray(value)) return value.map(item => String(item).trim()).filter(Boolean);
+      const text = String(value ?? "").trim();
+      if (!text) return [];
+      try {
+        const parsed = JSON.parse(text);
+        if (Array.isArray(parsed)) return parsed.map(item => String(item).trim()).filter(Boolean);
+      } catch (_) {
+        // A non-JSON options cell is parsed using common spreadsheet separators below.
+      }
+      let parts;
+      if (text.includes("\n") || text.includes("\r")) parts = text.split(/\r?\n/);
+      else if (text.includes("|")) parts = text.split("|");
+      else if (text.includes(";")) parts = text.split(";");
+      else parts = text.split(",");
+      return parts.map(part => part.trim().replace(/^(?:[A-Z]|\d+)[.)]\s*/i, "")).filter(Boolean);
+    }
+
+    function parseDelimitedRows(text, delimiter = ",") {
+      const source = String(text).replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let field = "";
+      let quoted = false;
+      for (let index = 0; index < source.length; index++) {
+        const character = source[index];
+        if (quoted) {
+          if (character === '"' && source[index + 1] === '"') {
+            field += '"';
+            index++;
+          } else if (character === '"') {
+            quoted = false;
+          } else {
+            field += character;
+          }
+        } else if (character === '"' && field.length === 0) {
+          quoted = true;
+        } else if (character === delimiter) {
+          row.push(field);
+          field = "";
+        } else if (character === "\n" || character === "\r") {
+          row.push(field);
+          if (row.some(value => value.length > 0)) rows.push(row);
+          row = [];
+          field = "";
+          if (character === "\r" && source[index + 1] === "\n") index++;
+        } else {
+          field += character;
+        }
+      }
+      if (quoted) throw new Error("The CSV contains an unclosed quoted field.");
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        if (row.some(value => value.length > 0)) rows.push(row);
+      }
+      return rows;
+    }
+
+    function parseQuestionRows(rows, headerless = false) {
+      if (rows.length < (headerless ? 1 : 2)) {
+        throw new Error(headerless ? "The CSV does not contain any question rows." : "The first worksheet needs a header row and at least one question.");
+      }
+      const headers = rows[0].map(value => String(value ?? ""));
+      let columns;
+      if (headerless) {
+        columns = { category: 0, question: 1, options: 2, correct: 3, explanation: 4 };
+      } else {
+        columns = {
+          category: findColumn(headers, "category"),
+          question: findColumn(headers, "question"),
+          options: findColumn(headers, "options"),
+          correct: findColumn(headers, "correct"),
+          explanation: findColumn(headers, "explanation")
+        };
+        const missing = Object.entries(columns).filter(([field, index]) => index < 0 && field !== "explanation").map(([field]) => field);
+        if (missing.length) throw new Error(`Missing required column${missing.length > 1 ? "s" : ""}. For a headerless CSV, expected columns in this order: category, question, options, correct answer index, explanation.`);
+      }
+
+      const imported = [];
+      const rowErrors = [];
+      (headerless ? rows : rows.slice(1)).forEach((row, rowOffset) => {
+        const sheetRow = rowOffset + (headerless ? 1 : 2);
+        const question = String(row[columns.question] ?? "").trim();
+        if (!question) return;
+        const options = parseOptions(row[columns.options]);
+        const rawCorrect = String(row[columns.correct] ?? "").trim();
+        const parsedCorrect = Number(rawCorrect);
+        const correct = parsedCorrect;
+        if (options.length < 2) {
+          rowErrors.push(`Row ${sheetRow}: provide at least two options.`);
+          return;
+        }
+        if (!Number.isInteger(parsedCorrect) || correct < 0 || correct >= options.length) {
+          rowErrors.push(`Row ${sheetRow}: correct answer index "${rawCorrect}" doesn't match its ${options.length} options.`);
+          return;
+        }
+        const category = String(row[columns.category] ?? "").trim() || "General";
+        imported.push({
+          id: JSON.stringify([category, sheetRow, question]),
+          category,
+          question,
+          options,
+          correct,
+          explanation: columns.explanation < 0 ? "" : String(row[columns.explanation] ?? "").trim()
+        });
+      });
+      if (rowErrors.length) throw new Error(rowErrors.slice(0, 3).join(" ") + (rowErrors.length > 3 ? ` And ${rowErrors.length - 3} more row error(s).` : ""));
+      if (!imported.length) throw new Error("No usable questions found. Check that the question cells are not empty.");
+      return imported;
+    }
+
+    function parseWorksheet(workbook) {
+      const sheetName = workbook.SheetNames[0];
+      if (!sheetName) throw new Error("The workbook does not contain a worksheet.");
+      const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, defval: "", raw: false });
+      return parseQuestionRows(rows);
+    }
+
+    function showStatus(message, type) {
+      const status = byId("fileStatus");
+      status.textContent = message;
+      status.className = `status visible ${type}`;
+    }
+
+    /* ---------- Bookmarks ---------- */
+
+    function assignStableBookmarkKeys(items) {
+      const occurrences = new Map();
+      items.forEach(item => {
+        const identity = JSON.stringify([item.category, item.question, item.options, item.correct]);
+        const occurrence = occurrences.get(identity) || 0;
+        occurrences.set(identity, occurrence + 1);
+        item.bookmarkKey = JSON.stringify([identity, occurrence]);
+      });
+    }
+
+    function questionBookmarkKey(item) {
+      return item.bookmarkKey || JSON.stringify([item.category, item.question, item.options, item.correct]);
+    }
+
+    function migrateLegacyBookmarkKeys(items) {
+      const byId = new Map(items.map(item => [item.id, item]));
+      const stableKeys = new Set(items.map(questionBookmarkKey));
+      const migrated = new Set();
+      const claimed = new Set();
+      let changed = false;
+      bookmarkedQuestionKeys.forEach(key => {
+        if (stableKeys.has(key)) {
+          migrated.add(key);
+          return;
+        }
+        const exact = byId.get(key);
+        if (exact) {
+          migrated.add(questionBookmarkKey(exact));
+          claimed.add(exact);
+          changed = true;
+          return;
+        }
+        try {
+          const legacy = JSON.parse(key);
+          if (Array.isArray(legacy) && legacy.length === 3 && typeof legacy[0] === "string"
+              && Number.isInteger(legacy[1]) && typeof legacy[2] === "string") {
+            const candidates = items.filter(item => !claimed.has(item) && item.category === legacy[0] && item.question === legacy[2]);
+            candidates.sort((a, b) => Math.abs(Number(JSON.parse(a.id)[1]) - legacy[1]) - Math.abs(Number(JSON.parse(b.id)[1]) - legacy[1]));
+            if (candidates.length) {
+              claimed.add(candidates[0]);
+              migrated.add(questionBookmarkKey(candidates[0]));
+              changed = true;
+              return;
+            }
+          }
+        } catch (_) { /* keep unmatched keys in case the question is restored */ }
+        migrated.add(key);
+      });
+      bookmarkedQuestionKeys = migrated;
+      if (changed) saveBookmarks();
+    }
+
+    async function loadBookmarks() {
+      let saved = null;
+      try {
+        const stored = window.localStorage.getItem(bookmarkStorageKey);
+        if (stored !== null) {
+          const parsed = JSON.parse(stored);
+          const keys = Array.isArray(parsed) ? parsed : parsed.keys;
+          if (!Array.isArray(keys) || keys.some(key => typeof key !== "string")) {
+            throw new Error("The saved bookmark list has an invalid format.");
+          }
+          saved = { keys, updatedAt: Number(parsed.updatedAt) || 0 };
+        }
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : "unknown browser storage error";
+        showStatus(`Could not load saved bookmarks: ${reason}`, "error");
+      }
+      try {
+        const response = await fetch("/api/bookmarks", { cache: "no-store" });
+        if (response.ok) {
+          const payload = await response.json();
+          const remote = payload.bookmarks;
+          if (remote && Array.isArray(remote.keys) && remote.keys.every(key => typeof key === "string")
+              && (!saved || Number(remote.updatedAt) >= saved.updatedAt)) saved = remote;
+        }
+      } catch (_) { /* local browser storage remains a fallback */ }
+      if (saved) bookmarkedQuestionKeys = new Set(saved.keys);
+    }
+
+    function saveBookmarks() {
+      try {
+        const snapshot = { keys: [...bookmarkedQuestionKeys], updatedAt: Date.now() };
+        window.localStorage.setItem(bookmarkStorageKey, JSON.stringify(snapshot));
+        fetch("/api/bookmarks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(snapshot),
+          keepalive: true
+        }).catch(() => { /* local browser storage remains a fallback */ });
+        return true;
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : "unknown browser storage error";
+        showStatus(`Could not save this bookmark: ${reason}`, "error");
+        return false;
+      }
+    }
+
+    function getBookmarkedQuestions() {
+      return questions.filter(item => bookmarkedQuestionKeys.has(questionBookmarkKey(item)));
+    }
+
+    function updateBookmarkControls() {
+      const item = visibleQuestions[currentIndex];
+      const isBookmarked = item && bookmarkedQuestionKeys.has(questionBookmarkKey(item));
+      bookmarkButton.setAttribute("aria-pressed", String(Boolean(isBookmarked)));
+      bookmarkButton.setAttribute("aria-label", isBookmarked ? "Remove bookmark from this question" : "Bookmark this question");
+      byId("bookmarkButtonLabel").textContent = isBookmarked ? "Saved" : "Bookmark";
+
+      const bookmarkCount = getBookmarkedQuestions().length;
+      reviewBookmarksButton.disabled = !reviewingBookmarks && bookmarkCount === 0;
+      reviewBookmarksButton.setAttribute("aria-pressed", String(reviewingBookmarks));
+      byId("reviewBookmarksLabel").textContent = reviewingBookmarks ? "Back to all questions" : `Review saved (${bookmarkCount})`;
+      updateQuestionCounter();
+    }
+
+    function toggleCurrentBookmark() {
+      const item = visibleQuestions[currentIndex];
+      if (!item) return;
+      const key = questionBookmarkKey(item);
+      const wasBookmarked = bookmarkedQuestionKeys.has(key);
+      if (wasBookmarked) bookmarkedQuestionKeys.delete(key);
+      else bookmarkedQuestionKeys.add(key);
+      if (!saveBookmarks()) {
+        if (wasBookmarked) bookmarkedQuestionKeys.add(key);
+        else bookmarkedQuestionKeys.delete(key);
+        updateBookmarkControls();
+        return;
+      }
+
+      if (reviewingBookmarks && wasBookmarked) {
+        // Keep this question in the current session history, like a question
+        // automatically unsaved after a correct answer. Its saved status and
+        // the bookmark count still update immediately.
+        updateBookmarkControls();
+        saveProgress(currentIndex);
+        return;
+      }
+      updateBookmarkControls();
+    }
+
+    function toggleBookmarkReview() {
+      if (reviewingBookmarks) {
+        reviewingBookmarks = false;
+        byId("categorySelect").disabled = false;
+      } else {
+        if (!getBookmarkedQuestions().length) return;
+        reviewingBookmarks = true;
+        byId("categorySelect").disabled = true;
+      }
+      refreshVisibleQuestions(true);
+    }
+
+    /* ---------- Local storage (IndexedDB) ---------- */
+
+    function openQuizDatabase() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error("This browser does not support local quiz storage."));
+          return;
+        }
+        const request = window.indexedDB.open(databaseName, databaseVersion);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(storeName)) db.createObjectStore(storeName);
+          if (!db.objectStoreNames.contains(progressStoreName)) db.createObjectStore(progressStoreName);
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error("Could not open local quiz storage."));
+      });
+    }
+
+    async function idbPutProgress(store) {
+      const db = await openQuizDatabase();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(progressStoreName, "readwrite");
+        tx.objectStore(progressStoreName).put(store, "current");
+        tx.oncomplete = resolve;
+        tx.onerror = tx.onabort = () => reject(tx.error);
+      }).finally(() => db.close());
+    }
+
+    async function idbGetProgress() {
+      const db = await openQuizDatabase();
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(progressStoreName, "readonly").objectStore(progressStoreName).get("current");
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      }).finally(() => db.close());
+    }
+
+    async function saveQuizLocally(items, fileName) {
+      const database = await openQuizDatabase();
+      await new Promise((resolve, reject) => {
+        const transaction = database.transaction(storeName, "readwrite");
+        transaction.objectStore(storeName).put({ questions: items, fileName }, "current");
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error || new Error("Could not save this quiz locally."));
+        transaction.onabort = () => reject(transaction.error || new Error("Saving this quiz locally was cancelled."));
+      }).finally(() => database.close());
+    }
+
+    async function restoreQuizLocally() {
+      await loadProgressStore("bundled:Allinonefinal.csv");
+      const database = await openQuizDatabase();
+      const saved = await new Promise((resolve, reject) => {
+        const transaction = database.transaction(storeName, "readonly");
+        const request = transaction.objectStore(storeName).get("current");
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error("Could not read the saved quiz."));
+        transaction.onabort = () => reject(transaction.error || new Error("Reading the saved quiz was cancelled."));
+      }).finally(() => database.close());
+      if (!saved) return false;
+      if (!Array.isArray(saved.questions) || !saved.questions.length || typeof saved.fileName !== "string") {
+        throw new Error("The saved quiz data is incomplete. Please choose the CSV file again.");
+      }
+      questions = saved.questions;
+      assignStableBookmarkKeys(questions);
+      migrateLegacyBookmarkKeys(questions);
+      currentFileName = saved.fileName;
+      quizReady = true;
+      migrateBundledProgressSignature();
+      updateCategories();
+      byId("categorySelect").value = "all";
+      const resumed = applySavedProgress();
+      byId("datasetNote").textContent = `${questions.length.toLocaleString()} questions · ${new Set(questions.map(item => item.category)).size} categories`;
+      showStatus(`Restored ${questions.length.toLocaleString()} questions from ${currentFileName}.${resumed ? ` Continuing from question ${currentIndex + 1}.` : ""}`, "success");
+      return true;
+    }
+
+    /* ---------- Categories & quiz flow ---------- */
+
+    function updateCategories() {
+      const select = byId("categorySelect");
+      const previous = select.value;
+      const categories = [...new Set(questions.map(item => item.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      select.replaceChildren(new Option("All categories", "all"));
+      categories.forEach(category => {
+        const count = questions.filter(item => item.category === category).length;
+        select.add(new Option(`${formatCategory(category)} · ${count.toLocaleString()}`, category));
+      });
+      if (categories.includes(previous)) select.value = previous;
+    }
+
+    function formatCategory(category) {
+      return String(category).trim().split(/[\s_-]+/).filter(Boolean).map((word, index) => {
+        const lower = word.toLowerCase();
+        return index > 0 && lower === "and" ? lower : lower.charAt(0).toUpperCase() + lower.slice(1);
+      }).join(" ");
+    }
+
+    function interleaveByCategory(items) {
+      const groupsByCategory = new Map();
+      items.forEach(item => {
+        if (!groupsByCategory.has(item.category)) groupsByCategory.set(item.category, []);
+        groupsByCategory.get(item.category).push(item);
+      });
+
+      const groups = [...groupsByCategory.values()];
+      const indexes = groups.map(() => 0);
+      const interleaved = [];
+      while (interleaved.length < items.length) {
+        groups.forEach((group, index) => {
+          if (indexes[index] < group.length) {
+            interleaved.push(group[indexes[index]]);
+            indexes[index]++;
+          }
+        });
+      }
+      return interleaved;
+    }
+
+    function refreshVisibleQuestions(resume = false) {
+      const category = byId("categorySelect").value;
+      const filteredQuestions = reviewingBookmarks
+        ? getBookmarkedQuestions()
+        : questions.filter(item => category === "all" || item.category === category);
+      visibleQuestions = !reviewingBookmarks && category === "all"
+        ? interleaveByCategory(filteredQuestions)
+        : filteredQuestions;
+      if (!visibleQuestions.length && !reviewingBookmarks) visibleQuestions = questions.slice();
+      currentIndex = 0;
+      score = 0;
+      const store = readProgressStore();
+      const saved = store && store.positions[progressKey()];
+      if (reviewingBookmarks && saved && Array.isArray(saved.questionOrder)) {
+        const questionsByKey = new Map(questions.map(item => [questionBookmarkKey(item), item]));
+        const savedOrder = saved.questionOrder
+          .map(key => questionsByKey.get(key))
+          .filter(Boolean);
+        if (savedOrder.length) visibleQuestions = savedOrder;
+      }
+      previousScore = saved ? Number(saved.previousScore) || 0 : 0;
+      previousTotal = saved ? Number(saved.previousTotal) || 0 : 0;
+      const completed = Boolean(saved && Number.isInteger(saved.index)
+        && saved.index >= (Number(saved.total) || visibleQuestions.length));
+      if (completed) {
+        previousScore = Number(saved.score) || 0;
+        previousTotal = Number(saved.total) || visibleQuestions.length;
+      }
+      currentAnswers = resume && saved && (!completed || reviewingBookmarks)
+        && saved.answers && typeof saved.answers === "object"
+        ? new Map(Object.entries(saved.answers))
+        : new Map();
+      if (resume) {
+        if (!completed && saved && Number.isInteger(saved.index) && saved.index >= 0 && saved.index < visibleQuestions.length) {
+          currentIndex = saved.index;
+          score = Number(saved.score) || 0;
+        } else if (completed && reviewingBookmarks && visibleQuestions.length) {
+          currentIndex = Math.max(0, Math.min(saved.index - 1, visibleQuestions.length - 1));
+          score = Number(saved.score) || 0;
+        }
+      }
+      saveProgress(currentIndex);
+      updateScore();
+      showQuiz();
+    }
+
+    function updateScore() {
+      byId("scoreCard").hidden = !quizReady || reviewingBookmarks;
+      byId("previousScoreRow").hidden = previousTotal <= 0;
+      byId("previousScoreValue").textContent = previousTotal > 0 ? `${previousScore} / ${previousTotal}` : "";
+      byId("scoreValue").textContent = `${score} / ${visibleQuestions.length}`;
+    }
+
+    function updateQuestionCounter() {
+      const questionNumber = currentIndex + 1;
+      const total = reviewingBookmarks
+        ? Math.max(getBookmarkedQuestions().length, questionNumber)
+        : visibleQuestions.length;
+      byId("counter").textContent = `Question ${questionNumber} of ${total}`;
+    }
+
+    function showQuiz() {
+      if (!visibleQuestions.length) return;
+      // Persist the question as soon as it is displayed. This also covers a
+      // browser or computer shutdown before the user answers it.
+      saveProgress(currentIndex);
+      quizContent.classList.remove("hidden");
+      completion.classList.remove("visible");
+      const item = visibleQuestions[currentIndex];
+      const savedAnswer = currentAnswers.get(questionBookmarkKey(item));
+      selectedIndex = savedAnswer ? Number(savedAnswer.selectedIndex) : null;
+      answered = Boolean(savedAnswer);
+      // The question bank is view-only everywhere, including localhost.
+      deleteQuestionButton.hidden = true;
+      explanationEditor.value = item.explanation || "";
+      explanationEditor.readOnly = true;
+      explanationEditor.disabled = false;
+      saveExplanationButton.hidden = true;
+      byId("explanationSaveStatus").textContent = "";
+      updateQuestionCounter();
+      byId("categoryTag").textContent = formatCategory(item.category || "General");
+      byId("questionText").textContent = item.question;
+      byId("progressFill").style.width = `${((currentIndex + (answered ? 1 : 0)) / visibleQuestions.length) * 100}%`;
+      byId("explanation").classList.toggle("visible", Boolean(savedAnswer));
+      previousButton.disabled = currentIndex === 0;
+      actionButton.disabled = !answered;
+      actionButton.hidden = !answered;
+      actionButton.innerHTML = currentIndex === visibleQuestions.length - 1
+        ? 'See my score <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : 'Next question <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      answersElement.replaceChildren();
+      item.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer";
+        button.disabled = Boolean(savedAnswer);
+        button.setAttribute("aria-pressed", String(Boolean(savedAnswer && selectedIndex === index)));
+        const key = document.createElement("span");
+        key.className = "answer-key";
+        key.textContent = String.fromCharCode(65 + index);
+        button.style.setProperty("color", "var(--ink)", "important");
+        button.style.setProperty("-webkit-text-fill-color", "var(--ink)", "important");
+        button.append(key, document.createTextNode(option));
+        if (savedAnswer) {
+          if (index === item.correct) button.classList.add("correct");
+          else if (index === selectedIndex) button.classList.add("incorrect");
+          if (index === selectedIndex) button.classList.add("selected");
+        }
+        button.addEventListener("click", () => selectAnswer(index));
+        answersElement.append(button);
+      });
+      updateScore();
+      updateBookmarkControls();
+    }
+
+    async function saveCurrentExplanation() {
+      const item = visibleQuestions[currentIndex];
+      if (!item) return;
+      return; // Question explanations are view-only.
+      const rowNumber = Number(JSON.parse(item.id)[1]);
+      if (!Number.isInteger(rowNumber) || rowNumber < 1) {
+        showStatus("Could not identify this question's row in Allinonefinal.csv.", "error");
+        return;
+      }
+      saveExplanationButton.disabled = true;
+      byId("explanationSaveStatus").textContent = "Saving…";
+      try {
+        const response = await fetch("/api/update-explanation", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rowNumber, question: item.question, explanation: explanationEditor.value })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Could not save the explanation to the CSV.");
+        item.explanation = explanationEditor.value;
+        await saveQuizLocally(questions, currentFileName);
+        byId("explanationSaveStatus").textContent = "Saved to Allinonefinal.csv.";
+      } catch (error) {
+        byId("explanationSaveStatus").textContent = "";
+        showStatus(error instanceof Error ? error.message : "Could not save the explanation.", "error");
+      } finally {
+        saveExplanationButton.disabled = false;
+      }
+    }
+
+    async function deleteCurrentQuestion() {
+      const item = visibleQuestions[currentIndex];
+      if (!item) return;
+      return; // The shared question bank is view-only.
+      const rowNumber = Number(JSON.parse(item.id)[1]);
+      if (!Number.isInteger(rowNumber) || rowNumber < 1) {
+        showStatus("Could not identify this question's row in Allinonefinal.csv.", "error");
+        return;
+      }
+      deleteQuestionButton.disabled = true;
+      try {
+        const response = await fetch("/api/delete-question", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rowNumber, question: item.question })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "The server could not update the CSV. Start the quiz with run_quiz_server.bat.");
+        const oldBookmarkKeys = new Map(questions.map(question => [question, questionBookmarkKey(question)]));
+        const previousBookmarks = new Set(bookmarkedQuestionKeys);
+        const questionBookmarkKeys = new Set(oldBookmarkKeys.values());
+        questions = questions.filter(question => question.id !== item.id);
+        questions.forEach(question => {
+          const [category, oldRow, text] = JSON.parse(question.id);
+          if (oldRow > rowNumber) question.id = JSON.stringify([category, oldRow - 1, text]);
+        });
+        assignStableBookmarkKeys(questions);
+        const updatedBookmarks = new Set([...previousBookmarks].filter(key => !questionBookmarkKeys.has(key)));
+        questions.forEach(question => {
+          const oldKey = oldBookmarkKeys.get(question);
+          if (previousBookmarks.has(oldKey)) updatedBookmarks.add(questionBookmarkKey(question));
+        });
+        bookmarkedQuestionKeys = updatedBookmarks;
+        saveBookmarks();
+        visibleQuestions = visibleQuestions.filter(question => question.id !== item.id);
+        await saveQuizLocally(questions, currentFileName);
+        updateCategories();
+        byId("datasetNote").textContent = `${questions.length.toLocaleString()} questions · ${new Set(questions.map(question => question.category)).size} categories`;
+        showStatus(`Deleted from Allinonefinal.csv. ${result.backupCreated ? "A backup was created." : ""}`, "success");
+        if (!visibleQuestions.length) {
+          byId("quizContent").classList.add("hidden");
+          byId("completion").classList.add("visible");
+          byId("completionTitle").textContent = "No questions left";
+          byId("completionCopy").textContent = "There are no questions left in this selection.";
+        } else {
+          currentIndex = Math.min(currentIndex, visibleQuestions.length - 1);
+          score = Math.min(score, visibleQuestions.length);
+          showQuiz();
+        }
+      } catch (error) {
+        showStatus(error instanceof Error ? error.message : "Could not delete the question.", "error");
+      } finally {
+        deleteQuestionButton.disabled = false;
+      }
+    }
+
+    function selectAnswer(index) {
+      if (answered) return;
+      selectedIndex = index;
+      [...answersElement.children].forEach((button, buttonIndex) => {
+        button.classList.toggle("selected", buttonIndex === index);
+        button.setAttribute("aria-pressed", String(buttonIndex === index));
+      });
+      checkAnswer();
+    }
+
+    function checkAnswer() {
+      if (answered || selectedIndex === null) return;
+      answered = true;
+      const item = visibleQuestions[currentIndex];
+      const correct = selectedIndex === item.correct;
+      const key = questionBookmarkKey(item);
+      if (correct) {
+        score++;
+        if (bookmarkedQuestionKeys.delete(key) && !saveBookmarks()) bookmarkedQuestionKeys.add(key);
+      } else if (!bookmarkedQuestionKeys.has(key)) {
+        bookmarkedQuestionKeys.add(key);
+        if (!saveBookmarks()) bookmarkedQuestionKeys.delete(key);
+      }
+      currentAnswers.set(key, { selectedIndex, correct });
+      [...answersElement.children].forEach((button, index) => {
+        button.disabled = true;
+        if (index === item.correct) button.classList.add("correct");
+        else if (index === selectedIndex) button.classList.add("incorrect");
+      });
+      if (item.explanation || bundledQuizLoaded) byId("explanation").classList.add("visible");
+      actionButton.disabled = false;
+      actionButton.hidden = false;
+      actionButton.innerHTML = currentIndex === visibleQuestions.length - 1
+        ? 'See my score <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : 'Next question <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      byId("progressFill").style.width = `${((currentIndex + 1) / visibleQuestions.length) * 100}%`;
+      saveProgress(currentIndex + 1);
+      updateScore();
+      updateQuestionCounter();
+      updateBookmarkControls();
+    }
+
+    function nextQuestion() {
+      if (!answered) {
+        return;
+      }
+      if (currentIndex < visibleQuestions.length - 1) {
+        currentIndex++;
+        showQuiz();
+        return;
+      }
+      quizContent.classList.add("hidden");
+      completion.classList.add("visible");
+      const percent = Math.round((score / visibleQuestions.length) * 100);
+      byId("completionTitle").textContent = percent === 100 ? "Perfect score!" : percent >= 60 ? "Nicely done!" : "Good effort!";
+      byId("completionCopy").textContent = `You got ${score} out of ${visibleQuestions.length} right (${percent}%). ${percent < 100 ? "Want to give it another go?" : "You’ve got this one down."}`;
+      byId("progressFill").style.width = "100%";
+      byId("scoreValue").textContent = `${score} / ${visibleQuestions.length}`;
+    }
+
+    function previousQuestion() {
+      if (currentIndex <= 0) return;
+      currentIndex--;
+      showQuiz();
+    }
+
+    function restartQuiz() {
+      currentIndex = 0;
+      score = 0;
+      refreshVisibleQuestions();
+    }
+
+    async function installQuiz(imported, fileName, resume = false, bundled = false) {
+      questions = imported;
+      assignStableBookmarkKeys(questions);
+      migrateLegacyBookmarkKeys(questions);
+      currentFileName = fileName;
+      quizReady = true;
+      migrateBundledProgressSignature();
+      bundledQuizLoaded = bundled;
+      reviewingBookmarks = false;
+      byId("categorySelect").disabled = false;
+      updateCategories();
+      byId("categorySelect").value = "all";
+      const resumed = resume ? applySavedProgress() : (refreshVisibleQuestions(), false);
+      byId("datasetNote").textContent = `${imported.length.toLocaleString()} questions · ${new Set(imported.map(item => item.category)).size} categories`;
+      const resumeNote = resumed ? ` Continuing from question ${currentIndex + 1}.` : "";
+      try {
+        await saveQuizLocally(imported, fileName);
+        // Keep successful quiz loading silent; do not show the question-count status.
+        byId("fileStatus").textContent = "";
+        byId("fileStatus").className = "status";
+      } catch (storageError) {
+        const reason = storageError instanceof Error ? storageError.message : "local browser storage is unavailable";
+        showStatus(`Loaded ${imported.length.toLocaleString()} questions, but could not save them for next time: ${reason}`, "error");
+      }
+    }
+
+    async function loadBundledQuiz() {
+      await loadProgressStore();
+      showStatus("Loading the included quiz data…", "success");
+      try {
+        const response = await fetch("./Allinonefinal.csv", { cache: "no-store" });
+        if (!response.ok) throw new Error(`The server returned ${response.status} for Allinonefinal.csv.`);
+        const rows = parseDelimitedRows(await response.text());
+        const imported = parseQuestionRows(rows, true);
+        await installQuiz(imported, "Allinonefinal.csv", true, true);
+      } catch (error) {
+        // Keep technical loading errors out of the quiz interface.
+        // The underlying issue is still recorded in the browser console.
+        console.error("Could not load the bundled quiz data:", error);
+        byId("fileStatus").textContent = "";
+        byId("fileStatus").className = "status";
+      }
+    }
+
+    actionButton.addEventListener("click", nextQuestion);
+    previousButton.addEventListener("click", previousQuestion);
+    byId("playAgainButton").addEventListener("click", restartQuiz);
+    byId("restartButton").addEventListener("click", restartQuiz);
+    byId("categorySelect").addEventListener("change", () => refreshVisibleQuestions(true));
+    bookmarkButton.addEventListener("click", toggleCurrentBookmark);
+    deleteQuestionButton.addEventListener("click", deleteCurrentQuestion);
+    saveExplanationButton.addEventListener("click", saveCurrentExplanation);
+    reviewBookmarksButton.addEventListener("click", toggleBookmarkReview);
+    const bookmarksReady = loadBookmarks();
+    updateCategories();
+    refreshVisibleQuestions();
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      bookmarksReady.then(loadBundledQuiz);
+    } else {
+      bookmarksReady.then(() => restoreQuizLocally()).catch(error => {
+        const reason = error instanceof Error ? error.message : "unknown local storage error";
+        showStatus(`Could not restore a saved quiz: ${reason}`, "error");
+      });
+    }
+  </script>
+</body>
+</html>
