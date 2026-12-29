@@ -655,6 +655,12 @@
 
     function showStatus(message, type) {
       const status = byId("fileStatus");
+      // Show only temporary loading messages; keep all success/error messages hidden.
+      if (!String(message || "").startsWith("Loading")) {
+        status.textContent = "";
+        status.className = "status";
+        return;
+      }
       status.textContent = message;
       status.className = `status visible ${type}`;
     }
