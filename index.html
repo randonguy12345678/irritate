@@ -1241,7 +1241,6 @@
       const resumeNote = resumed ? ` Continuing from question ${currentIndex + 1}.` : "";
       try {
         await saveQuizLocally(imported, fileName);
-        showStatus(`Loaded and saved ${imported.length.toLocaleString()} questions from ${fileName}.${resumeNote}`, "success");
       } catch (storageError) {
         const reason = storageError instanceof Error ? storageError.message : "local browser storage is unavailable";
         showStatus(`Loaded ${imported.length.toLocaleString()} questions, but could not save them for next time: ${reason}`, "error");
