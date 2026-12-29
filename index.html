@@ -67,7 +67,7 @@
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; margin-top: 12px; }
     .panel { border: 1px solid rgba(226, 228, 218, .9); border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
     .quiz-panel { min-height: 610px; padding: 36px 42px 32px; }
-    .made-by { margin: 0 0 14px; color: #27823b; font-size: 18px; font-weight: 800; letter-spacing: .04em; text-align: left; }
+    .made-by { margin: 10px 2px 14px; color: #27823b; font-size: 16px; font-weight: 800; letter-spacing: .02em; text-align: right; }
     .side-panel { padding: 27px; }
     .question-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .counter { color: var(--muted); font-size: 15px; font-weight: 650; white-space: nowrap; }
@@ -273,7 +273,6 @@
 </head>
 <body>
   <main class="shell">
-    <div class="made-by">Made by Sugam Krishna Dhungana</div>
     <header class="topbar">
       <div class="topbar-right">
         <div class="top-note" id="datasetNote">A tiny challenge for your brain</div>
@@ -335,6 +334,7 @@
             <select id="categorySelect" aria-label="Filter by category"><option value="all">All categories</option></select>
             <span class="select-arrow" aria-hidden="true">⌄</span>
           </div>
+          <div class="made-by">Made by Sugam Dhungana</div>
           <button class="start-over-button" id="startOverButton" type="button">Start over</button>
         </div>
 
