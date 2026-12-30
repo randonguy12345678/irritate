@@ -1027,7 +1027,7 @@
       actionButton.disabled = !answered;
       actionButton.hidden = !answered;
       byId("showAnswerButton").disabled = answered;
-      actionButton.innerHTML = currentIndex === visibleQuestions.length - 1 && !reviewingBookmarks
+      actionButton.innerHTML = !reviewingBookmarks && currentIndex === visibleQuestions.length - 1
         ? 'See my score <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         : 'Next question <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       answersElement.replaceChildren();
@@ -1157,7 +1157,11 @@
       const key = questionBookmarkKey(item);
       if (correct) {
         score++;
-        if (bookmarkedQuestionKeys.delete(key) && !saveBookmarks()) bookmarkedQuestionKeys.add(key);
+        // A saved question is removed automatically only when it is answered
+        // correctly inside the saved-question review session.
+        if (reviewingBookmarks && bookmarkedQuestionKeys.delete(key) && !saveBookmarks()) {
+          bookmarkedQuestionKeys.add(key);
+        }
       } else if (!bookmarkedQuestionKeys.has(key)) {
         bookmarkedQuestionKeys.add(key);
         if (!saveBookmarks()) bookmarkedQuestionKeys.delete(key);
@@ -1172,7 +1176,7 @@
       actionButton.disabled = false;
       actionButton.hidden = false;
       byId("showAnswerButton").disabled = true;
-      actionButton.innerHTML = currentIndex === visibleQuestions.length - 1 && !reviewingBookmarks
+      actionButton.innerHTML = !reviewingBookmarks && currentIndex === visibleQuestions.length - 1
         ? 'See my score <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         : 'Next question <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       byId("progressFill").style.width = `${((currentIndex + 1) / visibleQuestions.length) * 100}%`;
@@ -1194,7 +1198,7 @@
       byId("showAnswerButton").disabled = true;
       actionButton.disabled = false;
       actionButton.hidden = false;
-      actionButton.innerHTML = currentIndex === visibleQuestions.length - 1 && !reviewingBookmarks
+      actionButton.innerHTML = !reviewingBookmarks && currentIndex === visibleQuestions.length - 1
         ? 'See my score <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         : 'Next question <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     }
@@ -1208,10 +1212,11 @@
         showQuiz();
         return;
       }
-      // In saved-question review, don't end the entire quiz after the last
-      // bookmarked item. Return to the normal question list instead.
+      // Saved-question review is not a scored category quiz. Keep the user
+      // in the bookmark session at its end instead of switching views or
+      // showing the score/completion screen.
       if (reviewingBookmarks) {
-        toggleBookmarkReview();
+        showStatus("You have reached the end of your saved questions. You can use Previous or choose Back to all questions.", "success");
         return;
       }
       quizContent.classList.add("hidden");
