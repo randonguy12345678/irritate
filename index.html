@@ -1027,7 +1027,7 @@
       actionButton.disabled = !answered;
       actionButton.hidden = !answered;
       byId("showAnswerButton").disabled = answered;
-      actionButton.innerHTML = currentIndex === visibleQuestions.length - 1
+      actionButton.innerHTML = currentIndex === visibleQuestions.length - 1 && !reviewingBookmarks
         ? 'See my score <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         : 'Next question <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       answersElement.replaceChildren();
@@ -1172,7 +1172,7 @@
       actionButton.disabled = false;
       actionButton.hidden = false;
       byId("showAnswerButton").disabled = true;
-      actionButton.innerHTML = currentIndex === visibleQuestions.length - 1
+      actionButton.innerHTML = currentIndex === visibleQuestions.length - 1 && !reviewingBookmarks
         ? 'See my score <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         : 'Next question <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       byId("progressFill").style.width = `${((currentIndex + 1) / visibleQuestions.length) * 100}%`;
@@ -1194,7 +1194,7 @@
       byId("showAnswerButton").disabled = true;
       actionButton.disabled = false;
       actionButton.hidden = false;
-      actionButton.innerHTML = currentIndex === visibleQuestions.length - 1
+      actionButton.innerHTML = currentIndex === visibleQuestions.length - 1 && !reviewingBookmarks
         ? 'See my score <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         : 'Next question <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     }
@@ -1206,6 +1206,12 @@
       if (currentIndex < visibleQuestions.length - 1) {
         currentIndex++;
         showQuiz();
+        return;
+      }
+      // In saved-question review, don't end the entire quiz after the last
+      // bookmarked item. Return to the normal question list instead.
+      if (reviewingBookmarks) {
+        toggleBookmarkReview();
         return;
       }
       quizContent.classList.add("hidden");
