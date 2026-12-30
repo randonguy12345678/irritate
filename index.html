@@ -1216,7 +1216,22 @@
       // in the bookmark session at its end instead of switching views or
       // showing the score/completion screen.
       if (reviewingBookmarks) {
-        showStatus("You have reached the end of your saved questions. You can use Previous or choose Back to all questions.", "success");
+        // At the end of the current saved-question list, rebuild the list from
+        // bookmarks that are still saved. Correctly answered questions have
+        // already been removed, so they will not be shown again.
+        const currentKey = questionBookmarkKey(visibleQuestions[currentIndex]);
+        const remaining = getBookmarkedQuestions().filter(item => questionBookmarkKey(item) !== currentKey);
+        if (remaining.length) {
+          visibleQuestions = remaining;
+          currentIndex = 0;
+          showQuiz();
+          return;
+        }
+        quizContent.classList.add("hidden");
+        completion.classList.add("visible");
+        byId("completionTitle").textContent = "No more saved questions";
+        byId("completionCopy").textContent = "You have reviewed all the remaining bookmarked questions. Correctly answered questions are now removed from your saved list.";
+        byId("progressFill").style.width = "100%";
         return;
       }
       quizContent.classList.add("hidden");
