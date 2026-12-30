@@ -1016,7 +1016,7 @@
       deleteQuestionButton.hidden = !(bundledQuizLoaded && currentFileName === "Allinonefinal.csv");
       explanationEditor.value = item.explanation || "";
       explanationEditor.disabled = !(bundledQuizLoaded && currentFileName === "Allinonefinal.csv");
-      saveExplanationButton.hidden = explanationEditor.disabled;
+      saveExplanationButton.hidden = true;
       byId("explanationSaveStatus").textContent = "";
       updateQuestionCounter();
       byId("categoryTag").textContent = formatCategory(item.category || "General");
