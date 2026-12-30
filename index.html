@@ -1013,7 +1013,7 @@
       const savedAnswer = currentAnswers.get(questionBookmarkKey(item));
       selectedIndex = savedAnswer ? Number(savedAnswer.selectedIndex) : null;
       answered = Boolean(savedAnswer);
-      deleteQuestionButton.hidden = !(bundledQuizLoaded && currentFileName === "Allinonefinal.csv");
+      deleteQuestionButton.hidden = true;
       explanationEditor.value = item.explanation || "";
       explanationEditor.disabled = !(bundledQuizLoaded && currentFileName === "Allinonefinal.csv");
       saveExplanationButton.hidden = true;
