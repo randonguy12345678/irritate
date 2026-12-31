@@ -428,12 +428,22 @@
       return null;
     }
 
+    function findAnchorIndex(anchor) {
+      if (!anchor) return -1;
+      let i = visibleQuestions.findIndex(q => questionBookmarkKey(q) === anchor.key);
+      if (i < 0) i = visibleQuestions.findIndex(q =>
+        q.category === anchor.category && q.question === anchor.question);
+      return i;
+    }
+
     function saveProgress(nextIndex) {
       if (!currentFileName) return; // don't overwrite saved progress while sample questions are showing
       const store = readProgressStore() || { signature: quizSignature(), positions: {} };
       const key = progressKey();
+      const at = visibleQuestions[nextIndex];
       store.positions[key] = {
         index: nextIndex,
+        anchor: at ? { key: questionBookmarkKey(at), category: at.category, question: at.question } : null,
         score,
         total: visibleQuestions.length,
         previousScore,
@@ -974,9 +984,11 @@
         && saved.answers && typeof saved.answers === "object"
         ? new Map(Object.entries(saved.answers))
         : new Map();
-      if (resume) {
-        if (!completed && saved && Number.isInteger(saved.index) && saved.index >= 0 && saved.index < visibleQuestions.length) {
-          currentIndex = saved.index;
+      if (resume && saved) {
+        if (!completed && Number.isInteger(saved.index) && saved.index >= 0) {
+          const found = findAnchorIndex(saved.anchor);
+          currentIndex = found >= 0 ? found
+            : Math.max(0, Math.min(saved.index, visibleQuestions.length - 1));
           score = Number(saved.score) || 0;
         } else if (completed && reviewingBookmarks && visibleQuestions.length) {
           currentIndex = Math.max(0, Math.min(saved.index - 1, visibleQuestions.length - 1));
