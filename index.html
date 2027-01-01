@@ -915,7 +915,7 @@
     function updateCategories() {
       const select = byId("categorySelect");
       const previous = select.value;
-      const categories = [...new Set(questions.map(item => item.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      const categories = [...new Set(questions.map(item => item.category).filter(Boolean))] .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
       select.replaceChildren(new Option("All categories", "all"));
       categories.forEach(category => {
         const count = questions.filter(item => item.category === category).length;
